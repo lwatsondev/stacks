@@ -1,7 +1,7 @@
 ---
 services:
   gitea-runner:
-    image: "gitea/act_runner:latest"
+    image: "docker.io/gitea/runner:5-dind"
     container_name: "gitea-runner"
     restart: "unless-stopped"
     env_file:
