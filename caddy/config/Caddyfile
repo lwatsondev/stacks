@@ -1,0 +1,50 @@
+{
+	email {$TLS_EMAIL}
+}
+
+(common) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-XSS-Protection "1; mode=block"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	encode zstd gzip
+}
+
+(cloudflare-tls) {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+		resolvers 1.1.1.1 1.0.0.1
+	}
+}
+
+(cors) {
+	@origin header Origin {args[0]}
+	header @origin ?Access-Control-Allow-Origin "{args[0]}"
+	header @origin ?Access-Control-Allow-Methods "OPTIONS,HEAD,GET,POST,PUT,PATCH,DELETE"
+}
+
+(accel) {
+	@accel header X-Accel-Redirect *
+	handle_response @accel {
+		copy_response_headers {
+			include Content-Disposition Content-Type Cache-Control
+		}
+		root * {args[0]}
+		rewrite * {rp.header.X-Accel-Redirect}
+		method * GET
+		file_server
+	}
+}
+
+(cache) {
+	header {
+		?Cache-Control: {args[0]}
+	}
+}
+
+import sites-enabled/*
+import Caddyfile.d/*
