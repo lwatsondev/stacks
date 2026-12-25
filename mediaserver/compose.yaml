@@ -158,33 +158,6 @@ services:
           cpus: "${SONARR_CPU_LIMIT:-${CPU_LIMIT:-0}}"
           memory: "${SONARR_MEM_LIMIT:-${MEM_LIMIT:-0}}"
 
-  bazarr:
-    image: "ghcr.io/linuxserver/bazarr:latest"
-    container_name: "bazarr"
-    restart: "unless-stopped"
-    depends_on:
-      - "sonarr"
-      - "radarr"
-    env_file:
-      - path: ".env"
-        required: false
-      - path: "stack.env"
-        required: false
-    environment:
-      TZ: "${TZ:-UTC}"
-      PGID: "${BAZARR_PGID:-${PGID:-1000}}"
-      PUID: "${BAZARR_PUID:-${PUID:-1000}}"
-    volumes:
-      - "${BASE_DIR:-.}/config/bazarr:/config"
-      - "${BASE_DIR:-.}/data:/data"
-    networks:
-      - "mediaserver"
-    deploy:
-      resources:
-        limits:
-          cpus: "${BAZARR_CPU_LIMIT:-${CPU_LIMIT:-0}}"
-          memory: "${BAZARR_MEM_LIMIT:-${MEM_LIMIT:-0}}"
-
 networks:
   mediaserver:
     name: "mediaserver"
